@@ -4,6 +4,7 @@ This sample can be used as a baseline implementing Systems that can handle hundr
 > [!WARNING]
 > This sample has no authentication. It is built for load tests, not for real votes.
 > Read [Security](#security) before you deploy it for an event with real voters.
+
 The Spike will be absorbed and all Votes are written to a DynamoDB database. This can take longer than the vote is available. 
 So the System offers also intermediate Results in near Realtime. 
 
