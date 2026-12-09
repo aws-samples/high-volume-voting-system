@@ -1,13 +1,17 @@
-const { DynamoDB, Lambda } = require('aws-sdk');
+const { DynamoDBClient, BatchWriteItemCommand } = require('@aws-sdk/client-dynamodb');
 
+const dynamo = new DynamoDBClient({});
+
+/**
+ * Persists the last vote per user and vote id from a Kinesis batch.
+ * @param {{Records: Array<{kinesis: {data: string}}>}} event Kinesis event
+ * @returns {Promise<{statusCode: number}>}
+ */
 exports.handler = async function(event) {
-    const dynamo = new DynamoDB();
-
-    let dynamoDBItems = [];
-    event.Records.forEach(record => {
+    const dynamoDBItems = event.Records.map(record => {
         // Kinesis data is base64 encoded so decode here
-        const vote = JSON.parse(Buffer.from(record.kinesis.data, 'base64').toString('ascii'));
-        dynamoDBItems.push({
+        const vote = JSON.parse(Buffer.from(record.kinesis.data, 'base64').toString('utf8'));
+        return {
             PutRequest: {
                 Item: {
                     "userid": {
@@ -21,19 +25,17 @@ exports.handler = async function(event) {
                     }
                 }
             }
-        })
+        };
     });
 
     const writeParams = {
-        RequestItems: {}
+        RequestItems: {
+            [process.env.VOTE_TABLE_NAME]: dynamoDBItems
+        }
     };
-    writeParams.RequestItems[process.env.VOTE_TABLE_NAME] = dynamoDBItems;
     console.log(JSON.stringify(writeParams));
 
-    await dynamo.batchWriteItem(writeParams, function(err, data) {
-        if (err) console.log(err, err.stack); // an error occurred
-        else     console.log(data);           // successful response
-
-    }).promise();
+    const result = await dynamo.send(new BatchWriteItemCommand(writeParams));
+    console.log(JSON.stringify(result));
     return {statusCode: 200};
 };
