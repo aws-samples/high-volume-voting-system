@@ -29,3 +29,10 @@ test('exposes POST /vote backed by Kinesis PutRecord', () => {
     Integration: {Type: 'AWS'},
   });
 });
+
+test('does not set stage throttling to zero, which CDK v2 would emit and v1 dropped', () => {
+  const stages = template.findResources('AWS::ApiGateway::Stage');
+  for (const stage of Object.values(stages)) {
+    expect(stage.Properties.MethodSettings).toBeUndefined();
+  }
+});

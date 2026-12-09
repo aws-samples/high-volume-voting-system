@@ -74,12 +74,13 @@ export class HighVolumeVotingSystemStack extends cdk.Stack {
     const api = new apigw.RestApi(this, 'RestVotingEndpoint', {
       deployOptions: {
         stageName: 'dev',
-        tracingEnabled: true,
-        throttlingRateLimit: 0,
-        throttlingBurstLimit: 0
+        tracingEnabled: true
       }
     });
 
+    // Intentionally unauthenticated: the load test sends random, client-generated cognitoid values.
+    // Before using this with real voters, add a Cognito authorizer and take the identity from the
+    // verified token ($context.authorizer.claims.sub) instead of the request body. See README "Security".
     const vote = api.root.addResource('vote');
     vote.addMethod(
         'POST',

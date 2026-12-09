@@ -1,5 +1,5 @@
 config:
-  target: 'https://uv1ssvclql.execute-api.eu-central-1.amazonaws.com/dev'
+  target: 'https://<api-id>.execute-api.<region>.amazonaws.com/dev'
   phases:
     - duration: 120
       arrivalRate: 3
