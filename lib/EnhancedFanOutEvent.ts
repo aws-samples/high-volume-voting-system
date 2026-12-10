@@ -1,9 +1,9 @@
-import * as cdk from '@aws-cdk/core';
-import * as lambda from '@aws-cdk/aws-lambda';
-import * as kinesis from '@aws-cdk/aws-kinesis';
-import * as iam from "@aws-cdk/aws-iam";
-import {Effect} from "@aws-cdk/aws-iam";
-import {Duration} from "@aws-cdk/core";
+import {Duration} from 'aws-cdk-lib';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as kinesis from 'aws-cdk-lib/aws-kinesis';
+import * as iam from 'aws-cdk-lib/aws-iam';
+import {Effect} from 'aws-cdk-lib/aws-iam';
+import {Construct} from 'constructs';
 
 export interface EnahncedFanOutEventProps {
     lambdaFunction: lambda.IFunction;
@@ -15,11 +15,11 @@ export interface EnahncedFanOutEventProps {
 }
 
 // Creates an EnhancedFanOut Reseiver and a Lambda Event Mapping for this
-export class EnhancedFanOutEvent extends cdk.Construct {
+export class EnhancedFanOutEvent extends Construct {
 
     public readonly handler: lambda.Function;
 
-    constructor(scope: cdk.Construct, id: string, props: EnahncedFanOutEventProps) {
+    constructor(scope: Construct, id: string, props: EnahncedFanOutEventProps) {
         super(scope, id);
 
         const consumer = new kinesis.CfnStreamConsumer(this, id+'Consumer', {

@@ -1,16 +1,17 @@
-import * as cdk from '@aws-cdk/core';
-import {Duration} from '@aws-cdk/core';
-import * as dynamodb from '@aws-cdk/aws-dynamodb';
-import * as apigw from '@aws-cdk/aws-apigateway';
-import * as iam from '@aws-cdk/aws-iam';
-import * as kinesis from '@aws-cdk/aws-kinesis';
-import * as lambda from '@aws-cdk/aws-lambda';
-import {StartingPosition} from '@aws-cdk/aws-lambda';
+import * as cdk from 'aws-cdk-lib';
+import {Duration} from 'aws-cdk-lib';
+import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
+import * as apigw from 'aws-cdk-lib/aws-apigateway';
+import * as iam from 'aws-cdk-lib/aws-iam';
+import * as kinesis from 'aws-cdk-lib/aws-kinesis';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
+import {StartingPosition} from 'aws-cdk-lib/aws-lambda';
+import {Construct} from 'constructs';
 import {EnhancedFanOutEvent} from "./EnhancedFanOutEvent";
 
 
 export class HighVolumeVotingSystemStack extends cdk.Stack {
-  constructor(scope: cdk.Construct, id: string, props?: cdk.StackProps) {
+  constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
     const table = new dynamodb.Table(this, 'VotesTableNew', {
@@ -31,7 +32,7 @@ export class HighVolumeVotingSystemStack extends cdk.Stack {
     });
 
     const voteCounter = new lambda.Function(this, 'votesCounterFunction', {
-      runtime: lambda.Runtime.NODEJS_14_X,
+      runtime: lambda.Runtime.NODEJS_26_X,
       code: lambda.Code.fromAsset('lambda'),
       handler: 'countVotes.handler',
       environment: {
@@ -40,7 +41,7 @@ export class HighVolumeVotingSystemStack extends cdk.Stack {
     });
 
     const intermediateResults = new lambda.Function(this, 'intermediateResultsFunction', {
-      runtime: lambda.Runtime.NODEJS_14_X,
+      runtime: lambda.Runtime.NODEJS_26_X,
       code: lambda.Code.fromAsset('lambda'),
       handler: 'intermediateVotes.handler',
       memorySize: 512,
@@ -73,12 +74,13 @@ export class HighVolumeVotingSystemStack extends cdk.Stack {
     const api = new apigw.RestApi(this, 'RestVotingEndpoint', {
       deployOptions: {
         stageName: 'dev',
-        tracingEnabled: true,
-        throttlingRateLimit: 0,
-        throttlingBurstLimit: 0
+        tracingEnabled: true
       }
     });
 
+    // Intentionally unauthenticated: the load test sends random, client-generated cognitoid values.
+    // Before using this with real voters, add a Cognito authorizer and take the identity from the
+    // verified token ($context.authorizer.claims.sub) instead of the request body. See README "Security".
     const vote = api.root.addResource('vote');
     vote.addMethod(
         'POST',
